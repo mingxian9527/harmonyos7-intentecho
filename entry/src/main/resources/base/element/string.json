@@ -1,0 +1,16 @@
+{
+  "string": [
+    {
+      "value": "IntentEcho：HarmonyOS 7 ArkUI 示例",
+      "name": "module_desc"
+    },
+    {
+      "value": "IntentEcho 示例",
+      "name": "EntryAbility_desc"
+    },
+    {
+      "value": "IntentEcho",
+      "name": "EntryAbility_label"
+    }
+  ]
+}

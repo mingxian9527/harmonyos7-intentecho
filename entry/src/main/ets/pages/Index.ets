@@ -1,0 +1,243 @@
+// IntentEcho：HarmonyOS 7 小艺智能体函数意图调试可视化 · 离线演示 示例
+// 纯 ArkUI 单页，离线运行，所有数值和状态均为演示数据。
+
+interface MetricItem {
+  label: string;
+  value: string;
+  hint: string;
+}
+
+const ITEMS: MetricItem[] = [
+  { label: '意图槽位', value: '4 个', hint: '已声明' },
+  { label: '参数命中', value: '3 项', hint: '完整' },
+  { label: '回执字数', value: '26 字', hint: '适中' },
+  { label: '调用延迟', value: '36ms', hint: '正常' }
+];
+
+const BG: string = '#0D1722';
+const CARD: string = '#172738';
+const ACCENT: string = '#62D6FF';
+const INK: string = '#F1FAFF';
+const MUTED: string = '#93A0B5';
+
+@Entry
+@Component
+struct Index {
+  @State selected: number = 0;
+  @State running: boolean = false;
+  @State runs: number = 0;
+  @State note: string = '点一张卡片切换观察对象，再点下方按钮跑一次演示';
+
+  private runOnce(): void {
+    this.runs = this.runs + 1;
+    this.running = true;
+    const item: MetricItem = ITEMS[this.selected];
+    this.note = '第 1 次意图到达：amount=12、category=餐饮，回执已写入日志'.replace('第 1', '第 ' + this.runs.toString());
+    this.getUIContext().animateTo({ duration: 240, curve: Curve.EaseOut }, () => {
+      this.note = this.note;
+    });
+  }
+
+  private selectItem(index: number): void {
+    this.selected = index;
+    const item: MetricItem = ITEMS[index];
+    this.note = '当前观察：' + item.label + ' ' + item.value + '（' + item.hint + '）';
+  }
+
+  @Builder
+  HeaderBlock() {
+    Column({ space: 8 }) {
+      Text('INTENT ECHO / 意图回声台')
+        .fontSize(12)
+        .fontWeight(FontWeight.Bold)
+        .fontColor(ACCENT)
+        .letterSpacing(2)
+        .width('100%')
+      Text('说一句“记一笔”，看参数怎样落进函数')
+        .fontSize(30)
+        .fontWeight(FontWeight.Bold)
+        .fontColor(INK)
+        .lineHeight(38)
+        .width('100%')
+      Text('小艺智能体函数意图调试可视化 · 离线演示')
+        .fontSize(14)
+        .fontColor(MUTED)
+        .width('100%')
+    }
+    .width('100%')
+  }
+
+  @Builder
+  StatusStrip() {
+    Row({ space: 8 }) {
+      Row({ space: 6 }) {
+        Circle({ width: 8, height: 8 }).fill(ACCENT)
+        Text(this.running ? '状态：已运行' : '状态：待机')
+          .fontSize(12).fontColor(INK).fontWeight(FontWeight.Medium)
+      }
+      .padding({ left: 12, right: 12, top: 8, bottom: 8 })
+      .backgroundColor(CARD)
+      .borderRadius(18)
+
+      Text('已跑 ' + this.runs.toString() + ' 次')
+        .fontSize(12).fontColor(MUTED)
+        .padding({ left: 12, right: 12, top: 8, bottom: 8 })
+        .backgroundColor(CARD)
+        .borderRadius(18)
+
+      Blank()
+      Text('DEMO')
+        .fontSize(11).fontColor(ACCENT).fontWeight(FontWeight.Bold)
+        .padding({ left: 10, right: 10, top: 8, bottom: 8 })
+        .border({ width: 1, color: ACCENT })
+        .borderRadius(14)
+    }
+    .width('100%')
+  }
+
+  @Builder
+  StageCard() {
+    Column({ space: 14 }) {
+      Row() {
+        Column({ space: 4 }) {
+          Text('当前观察')
+            .fontSize(11).fontColor(MUTED)
+          Text(ITEMS[this.selected].label)
+            .fontSize(22).fontWeight(FontWeight.Bold).fontColor(INK)
+        }
+        .alignItems(HorizontalAlign.Start)
+        Blank()
+        Column({ space: 4 }) {
+          Text(ITEMS[this.selected].value)
+            .fontSize(34).fontWeight(FontWeight.Bold).fontColor(ACCENT)
+          Text(ITEMS[this.selected].hint)
+            .fontSize(12).fontColor(MUTED)
+        }
+        .alignItems(HorizontalAlign.End)
+      }
+      .width('100%')
+
+      Row({ space: 8 }) {
+        ForEach(ITEMS, (item: MetricItem, index: number) => {
+          Column({ space: 6 }) {
+            Row()
+              .width('100%')
+              .height(8)
+              .backgroundColor(index === this.selected ? ACCENT : '#2B3444')
+              .borderRadius(4)
+            Text(item.label)
+              .fontSize(11)
+              .fontColor(index === this.selected ? INK : MUTED)
+              .maxLines(1)
+          }
+          .layoutWeight(1)
+          .onClick(() => this.selectItem(index))
+        }, (item: MetricItem) => item.label)
+      }
+      .width('100%')
+
+      Text(this.note)
+        .fontSize(13)
+        .fontColor(INK)
+        .lineHeight(20)
+        .width('100%')
+        .padding(14)
+        .backgroundColor('#0B0F17')
+        .borderRadius(12)
+
+      Button(this.running ? '模拟一次意图调用 · 再来一次' : '模拟一次意图调用')
+        .width('100%')
+        .height(48)
+        .fontSize(16)
+        .fontWeight(FontWeight.Bold)
+        .fontColor('#0A0D13')
+        .backgroundColor(ACCENT)
+        .borderRadius(14)
+        .onClick(() => this.runOnce())
+    }
+    .width('100%')
+    .padding(18)
+    .backgroundColor(CARD)
+    .borderRadius(22)
+    .border({ width: 1, color: '#263247' })
+  }
+
+  @Builder
+  MetricsGrid() {
+    Grid() {
+      ForEach(ITEMS, (item: MetricItem, index: number) => {
+        GridItem() {
+          Column({ space: 6 }) {
+            Text(item.label)
+              .fontSize(12).fontColor(MUTED)
+            Text(item.value)
+              .fontSize(24).fontWeight(FontWeight.Bold).fontColor(INK)
+            Text(item.hint)
+              .fontSize(11).fontColor(index === this.selected ? ACCENT : MUTED)
+          }
+          .alignItems(HorizontalAlign.Start)
+          .width('100%')
+          .padding(14)
+          .backgroundColor(index === this.selected ? '#202C3E' : '#141C29')
+          .borderRadius(16)
+          .border({ width: 1, color: index === this.selected ? ACCENT : '#233044' })
+          .onClick(() => this.selectItem(index))
+        }
+      }, (item: MetricItem) => item.label)
+    }
+    .columnsTemplate('1fr 1fr')
+    .rowsGap(10)
+    .columnsGap(10)
+    .height(184)
+    .width('100%')
+  }
+
+  @Builder
+  CheckList() {
+    Column({ space: 10 }) {
+      Text('落地前的三条检查')
+        .fontSize(14).fontWeight(FontWeight.Bold).fontColor(INK)
+        .width('100%')
+      ForEach(['槽位名称和函数参数一一对应', '缺参时返回可追问的提示', '日志里记录意图名，不打印敏感参数'], (line: string, index: number) => {
+        Row({ space: 10 }) {
+          Text('0' + (index + 1).toString())
+            .fontSize(11).fontWeight(FontWeight.Bold).fontColor(ACCENT)
+            .width(24)
+          Text(line)
+            .fontSize(13).fontColor(MUTED).lineHeight(20).layoutWeight(1)
+        }
+        .width('100%')
+        .alignItems(VerticalAlign.Top)
+      }, (line: string) => line)
+    }
+    .width('100%')
+    .padding(16)
+    .backgroundColor('#101722')
+    .borderRadius(18)
+  }
+
+  build() {
+    Column() {
+      Scroll() {
+        Column({ space: 16 }) {
+          this.HeaderBlock()
+          this.StatusStrip()
+          this.StageCard()
+          this.MetricsGrid()
+          this.CheckList()
+          Text('示例项目 · 仅用于展示交互与布局，真实接口接入以官方文档为准')
+            .fontSize(11).fontColor('#5E6B7E').width('100%').textAlign(TextAlign.Center)
+            .padding({ bottom: 18 })
+        }
+        .width('100%')
+        .padding({ left: 18, right: 18, top: 34, bottom: 12 })
+      }
+      .scrollBar(BarState.Off)
+      .width('100%')
+      .height('100%')
+    }
+    .width('100%')
+    .height('100%')
+    .backgroundColor(BG)
+  }
+}
